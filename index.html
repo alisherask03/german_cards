@@ -6,6 +6,7 @@
 <title>Немецкие карточки</title>
 <meta name="claude:search" content="Тренажёр немецкого: 5000 частотных слов по уровням плюс темы для работы в отеле и на ферме, видеоуроки по грамматике, карточки с интервальным повторением, тест, письмо и игра на артикли der, die, das. Есть раздел грамматики с таблицами, примерами и мини-тестами, озвучка, ежедневная цель и серия дней. Похоже на Anki или Duolingo в красно-золотых цветах.">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script data-goatcounter="https://germancards-uz.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -611,6 +612,21 @@ function csPush(){if(!CS||!csReady)return;const {dir,cat,mode,...rest}=S;const p
   if(cnt){const ks=Array.from({length:cnt},(_,i)=>'s'+i);const v=await csGet(ks);if(v){const r=JSON.parse(ks.map(k=>v[k]||'').join(''));if(merge(r)){localSave();refresh()}}}
   csReady=true;$('sync').textContent='Прогресс сохраняется в Telegram — он есть на всех твоих устройствах';csPush();
  }catch(e){csReady=true}
+})();
+
+/* ---- статистика (GoatCounter): новые пользователи и активные за день ---- */
+function gcEvent(path,title,n){n=n||0;const g=window.goatcounter;
+ if(g&&typeof g.count==='function'){try{g.count({path,title,event:true})}catch(e){}return}
+ if(n<15)setTimeout(()=>gcEvent(path,title,n+1),1000)}
+(function stats2(){
+ if(!/github\.io$/.test(location.hostname))return;
+ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+ const d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ if(ls('gc_day')!==day){ls('gc_day',day);gcEvent('active-user',inTg?'Активный пользователь (Telegram)':'Активный пользователь (браузер)')}
+ const markNew=()=>{ls('gc_reg','1');gcEvent('new-user',inTg?'Новый пользователь (Telegram)':'Новый пользователь (браузер)')};
+ if(ls('gc_reg'))return;
+ if(CS){try{CS.getItem('gc_reg',(e,v)=>{if(!e&&v){ls('gc_reg','1');return}markNew();try{CS.setItem('gc_reg','1',()=>{})}catch(x){}})}catch(e){markNew()}}
+ else markNew();
 })();
 
 /* ---- voice & AI ---- */
