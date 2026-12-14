@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Немецкие карточки</title>
-<meta name="claude:search" content="Тренажёр немецкого: 5000 частотных слов по уровням плюс темы для работы в отеле и на ферме, карточки с интервальным повторением, тест, письмо и игра на артикли der, die, das. Есть раздел грамматики с таблицами, примерами и мини-тестами, озвучка, ежедневная цель и серия дней. Похоже на Anki или Duolingo в красно-золотых цветах.">
+<meta name="claude:search" content="Тренажёр немецкого: 5000 частотных слов по уровням плюс темы для работы в отеле и на ферме, видеоуроки по грамматике, карточки с интервальным повторением, тест, письмо и игра на артикли der, die, das. Есть раздел грамматики с таблицами, примерами и мини-тестами, озвучка, ежедневная цель и серия дней. Похоже на Anki или Duolingo в красно-золотых цветах.">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -177,6 +177,17 @@ body.ai .aib{display:block}
 .gt td,.gt th{border:1px solid var(--line);padding:6px 10px;text-align:left;white-space:nowrap}
 .gt th{background:var(--bg)}
 .gbk{background:none;color:var(--mut);font-weight:600;padding:0}
+.vid{margin:14px 0 4px}
+.vbox{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#151112 center/cover no-repeat;display:grid;place-items:center;color:#fff;cursor:pointer;border:0;padding:0}
+.vbox::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(0,0,0,.55))}
+.vbox .pl{position:relative;z-index:1;width:72px;height:52px;border-radius:14px;background:var(--red);display:grid;place-items:center}
+.vbox .pl svg{width:26px;height:26px;fill:#fff}
+.vbox .vl{position:absolute;left:14px;bottom:10px;z-index:1;font-weight:700;font-size:15px;text-align:left}
+.vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.vrow button{background:var(--bg);font-weight:600;font-size:14px;padding:0 14px;min-height:40px}
+.vrow button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.vtag{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;color:var(--red)}
 .gq{margin-top:18px;border-top:2px solid var(--line);padding-top:14px}
 .gq h3{font:800 20px Archivo,Inter,sans-serif;margin:0 0 8px}
 .go{background:var(--red);color:#fff;font-weight:700;padding:0 20px}
@@ -843,15 +854,25 @@ function renderGram(){
  if(!gOpen){
   let h=`<div class="gsum"><b>${done}/${G.length}</b><div style="flex:1"><div class="hint" style="text-align:left;margin:0 0 6px">тем пройдено (тест от 75%)</div><div class="gbar"><i style="width:${done/G.length*100}%"></i></div></div></div>`;
   for(const lv of ['A1','A2','B1']){const ls=G.filter(l=>l.lvl===lv);if(!ls.length)continue;
-   h+=`<div class="glv">Уровень ${lv}</div>`+ls.map(l=>{const sc=S.g[l.id]||0;return `<button class="les${sc>=75?' done':''}" data-les="${esc(l.id)}"><span class="lv">${sc>=75?'✓':esc(l.lvl)}</span><span class="n">${esc(l.t)}<small>${sc?'лучший результат '+sc+'%':l.q.length+' вопросов в тесте'}</small></span></button>`}).join('')}
+   h+=`<div class="glv">Уровень ${lv}</div>`+ls.map(l=>{const sc=S.g[l.id]||0;return `<button class="les${sc>=75?' done':''}" data-les="${esc(l.id)}"><span class="lv">${sc>=75?'✓':esc(l.lvl)}</span><span class="n">${esc(l.t)}${l.v&&l.v.length?'<span class="vtag">▶ видео</span>':''}<small>${sc?'лучший результат '+sc+'%':l.q.length+' вопросов в тесте'}</small></span></button>`}).join('')}
   st.innerHTML=h;return}
  const l=G.find(x=>x.id===gOpen);if(!l){gOpen=null;return renderGram()}
  const tb=l.tbl?`<div class="scroll"><table class="gt">${l.tbl.map((r,i)=>'<tr>'+r.map(c=>i===0?`<th>${esc(c)}</th>`:`<td>${md(c)}</td>`).join('')+'</tr>').join('')}</table></div>`:'';
  st.innerHTML=`<div class="gv"><button class="gbk" data-gback>← Все темы</button><div class="cat" style="position:static">Уровень ${esc(l.lvl)}</div><h2>${esc(l.t)}</h2>
+ ${l.v&&l.v.length?`<div class="vid"><div class="lbl" style="margin-top:0">Видеоурок</div><div id="vslot">${vboxHTML(l.v[0],1)}</div>${l.v.length>1?'<div class="vrow">'+l.v.map((id,i)=>`<button data-vsel="${esc(id)}" data-vn="${i+1}" aria-pressed="${i===0}">Видео ${i+1}</button>`).join('')+'<button data-yt="'+esc(l.v[0])+'" id="ytopen">Открыть в YouTube</button></div>':''}<p class="hint" style="text-align:left;margin-top:6px">Видео с YouTube на русском. Посмотри, потом прочитай правило ниже и пройди тест.</p></div>`:''}
  <p>${md(l.intro)}</p>${l.pts.length?'<ul>'+l.pts.map(p=>`<li>${md(p)}</li>`).join('')+'</ul>':''}${tb}
  <div class="lbl">Примеры</div>${l.ex.map(e=>`<div class="ex"><div><p>${esc(e[0])}</p><p>${esc(e[1])}</p></div><button data-sayt="${esc(e[0])}" aria-label="Произнести">${SPK}</button></div>`).join('')}
  <div class="gq" id="gq"><h3>Проверь себя</h3><p class="hint" style="text-align:left">${l.q.length} вопроса — набери 75%, чтобы тема засчиталась (+30 очков).</p><button class="go" data-gstart>Начать тест</button></div></div>`;
 }
+const canEmbed=/github\.io$/.test(location.hostname)||!!(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData);
+const PLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+function vboxHTML(id,n){const bg=canEmbed?` style="background-image:url('https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg')"`:'';
+ return `<button class="vbox" data-vplay="${esc(id)}"${bg} aria-label="Смотреть видео ${n}"><span class="pl">${PLAY}</span><span class="vl">${canEmbed?'Смотреть видео '+n:'Смотреть видео '+n+' на YouTube'}</span></button>`}
+function openYT(id){const u='https://www.youtube.com/watch?v='+encodeURIComponent(id);const W=window.Telegram&&window.Telegram.WebApp;
+ try{if(W&&W.initData){W.openLink(u);return}}catch(e){}
+ const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+function playV(id){if(!canEmbed)return openYT(id);const s=$('vslot');if(!s)return;
+ s.innerHTML=`<div class="vbox"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1" title="Видеоурок" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`}
 function renderGQ(){
  const l=G.find(x=>x.id===gOpen);const box=$('gq');if(!l||!box)return;
  if(gq.i>=l.q.length){const sc=Math.round(gq.ok/l.q.length*100);const prev=S.g[l.id]||0;
@@ -900,6 +921,9 @@ $('stage').addEventListener('click',e=>{
  if(t.closest('#more')){dLimit+=300;const y=scrollY;renderDict();scrollTo(0,y);return}
  const ls=t.closest('[data-les]');if(ls){gOpen=ls.dataset.les;gq=null;renderGram();scrollTo(0,$('stage').offsetTop-80);return}
  if(t.closest('[data-gback]')){gOpen=null;gq=null;renderGram();return}
+ const vp=t.closest('[data-vplay]');if(vp){playV(vp.dataset.vplay);return}
+ const vs=t.closest('[data-vsel]');if(vs){document.querySelectorAll('[data-vsel]').forEach(b=>b.setAttribute('aria-pressed',b===vs));$('vslot').innerHTML=vboxHTML(vs.dataset.vsel,vs.dataset.vn);const yo=$('ytopen');if(yo)yo.dataset.yt=vs.dataset.vsel;return}
+ const yt=t.closest('[data-yt]');if(yt){openYT(yt.dataset.yt);return}
  const st2=t.closest('[data-sayt]');if(st2){say(st2.dataset.sayt);return}
  if(t.closest('[data-gstart]')){gq={i:0,ok:0,ans:null};renderGQ();return}
  const go=t.closest('[data-go]');if(go&&gq&&gq.ans===null){answerGQ(+go.dataset.go);return}
