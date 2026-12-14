@@ -143,6 +143,30 @@ body.ai .aib{display:block}
 .tip{background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:6px}
 .wait{color:var(--mut);padding:20px 0}
 </style>
+<style>
+.reg{position:fixed;inset:0;z-index:50;background:var(--band);color:#fff;display:none;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top,0px)) 20px 24px;overflow:auto}
+.reg.on{display:flex}
+.rbox{width:100%;max-width:420px;text-align:center}
+.rflag{height:10px;width:96px;margin:0 auto 22px;border-radius:6px;background:linear-gradient(90deg,#151112 0 33%,#fff 0 34%,#c8102e 0 66%,#fff 0 67%,var(--gold) 0)}
+.reg h2{font:800 clamp(30px,8vw,40px)/1.05 Archivo,Inter,sans-serif;margin:0 0 10px}
+.reg p{margin:0 0 18px;opacity:.95}
+.rinfo{background:#fff;color:#151112;border-radius:18px;padding:6px 16px;text-align:left;margin-bottom:16px}
+.rinfo div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #eee}
+.rinfo div:last-child{border:0}
+.rinfo span{color:#6d6461}.rinfo b{text-align:right;overflow-wrap:anywhere}
+#rBtn{width:100%;height:58px;border-radius:16px;background:var(--gold);color:#151112;font-weight:800;font-size:18px}
+#rBtn:disabled{opacity:.5}
+.rerr{min-height:24px;margin:12px 0 0!important;font-weight:700;color:#ffe48a}
+.rnote{font-size:14px;opacity:.85!important;margin:8px 0 0!important}
+</style>
+<div class="reg" id="reg" role="dialog" aria-modal="true" aria-labelledby="rT"><div class="rbox"><div class="rflag"></div>
+<h2 id="rT">Добро пожаловать!</h2>
+<p>Чтобы начать учить немецкий, зарегистрируйся. Это одно нажатие.</p>
+<div class="rinfo"><div><span>Имя</span><b id="rName">—</b></div><div><span>Telegram</span><b id="rUser">—</b></div><div><span>Телефон</span><b>отправишь кнопкой ниже</b></div></div>
+<button id="rBtn">Отправить номер и начать</button>
+<p class="rerr" id="rErr" aria-live="polite"></p>
+<p class="rnote">Имя, номер и Telegram видит только автор бота. Никому не передаются.</p>
+</div></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div id="sheetBody"></div></div>
 <div id="toast" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .3s;z-index:30;pointer-events:none;max-width:90%;text-align:center"></div>
 
@@ -627,6 +651,28 @@ function gcEvent(path,title,n){n=n||0;const g=window.goatcounter;
  if(ls('gc_reg'))return;
  if(CS){try{CS.getItem('gc_reg',(e,v)=>{if(!e&&v){ls('gc_reg','1');return}markNew();try{CS.setItem('gc_reg','1',()=>{})}catch(x){}})}catch(e){markNew()}}
  else markNew();
+})();
+
+/* ---- регистрация: имя, телефон и Telegram через requestContact ---- */
+(function regGate(){
+ if(!/github\.io$/.test(location.hostname)&&!inTg)return;
+ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+ if(ls('reg_ok'))return;
+ const box=$('reg'),err=$('rErr'),btn=$('rBtn');
+ const done=()=>box.classList.remove('on');
+ const u=inTg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
+ $('rName').textContent=u?[u.first_name,u.last_name].filter(Boolean).join(' '):'—';
+ $('rUser').textContent=u?(u.username?'@'+u.username:'без юзернейма'):'—';
+ box.classList.add('on');
+ if(!inTg){btn.textContent='Открыть бота в Telegram';btn.onclick=()=>{location.href='https://t.me/agerman_cards_bot'};err.textContent='Регистрация работает только внутри Telegram.';return}
+ if(CS){try{CS.getItem('reg_ok',(e,v)=>{if(!e&&v){ls('reg_ok','1');done()}})}catch(e){}}
+ if(!(tg.isVersionAtLeast&&tg.isVersionAtLeast('6.9'))||typeof tg.requestContact!=='function'){btn.disabled=true;err.textContent='Обнови Telegram до последней версии, чтобы зарегистрироваться.';return}
+ btn.onclick=()=>{err.textContent='';
+  try{tg.requestContact(ok=>{
+   if(ok){ls('reg_ok','1');if(CS){try{CS.setItem('reg_ok','1',()=>{})}catch(e){}}haptic('success');done();toast('Регистрация прошла! Добро пожаловать');gcEvent('registered','Регистрация (поделился номером)')}
+   else{haptic('error');err.textContent='Без номера бот не откроется. Нажми кнопку ещё раз и выбери «Поделиться».'}
+  })}catch(e){err.textContent='Не получилось. Обнови Telegram и попробуй снова.'}
+ };
 })();
 
 /* ---- voice & AI ---- */
